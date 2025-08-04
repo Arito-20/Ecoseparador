@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoSeparador</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='CSS/styles.css') }}" />
+</head>
+
+<body>
+  <div class="app-container" id="appContainer">
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-icon">♻️</div>
+        <h1><span class="eco">Eco</span>
+      </div>
+      <div class="header-rigth">
+        <h1><span class="sepa">Separador</span>
+      </div>
+    </div>
+
+    <div id="categoryContainer">
+      <h2>Categorías de Residuos</h2>
+      <p>Selecciona una categoría para ver detalles sobre cómo clasificar correctamente:</p>
+      <div class="waste-categories">
+        <div class="category" data-category="cardboard">
+          <div class="category-icon">📦</div>
+          <h3>Cardboard</h3>
+        </div>
+        <div class="category" data-category="glass">
+          <div class="category-icon">🍾</div>
+          <h3>Glass</h3>
+        </div>
+        <div class="category" data-category="metal">
+          <div class="category-icon">🔩</div>
+          <h3>Metal</h3>
+        </div>
+        <div class="category" data-category="paper">
+          <div class="category-icon">📄</div>
+          <h3>Paper</h3>
+        </div>
+        <div class="category" data-category="plastic">
+          <div class="category-icon">🧴</div>
+          <h3>Plastic</h3>
+        </div>
+        <div class="category" data-category="trash">
+          <div class="category-icon">🗑️</div>
+          <h3>Trash</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-container">
+      <form action="/" method="POST" enctype="multipart/form-data">
+        <!-- Botón personalizado para seleccionar archivo -->
+        <label for="fileUpload" class="upload-btn">📁 Subir Imagen</label>
+
+        <!-- Input oculto -->
+        <input type="file" id="fileUpload" name="image" required style="opacity: 0; position: absolute; z-index: -1;" />
+
+        <!-- Cuadro con nombre del archivo -->
+        <div id="fileNameDisplay" class="file-name-box">Ningún archivo seleccionado</div>
+
+        <!-- Botón para clasificar -->
+        <button type="submit" class="upload-btn">Clasificar</button>
+      </form>
+
+      {% if prediction and img_path %}
+      <div class="result-metrics-flex">
+        <div class="result-container">
+          <h3>Imagen subida:</h3>
+          <img src="{{ img_path }}" width="224" alt="Imagen subida" />
+          <h2>Resultado: {{ prediction }}</h2>
+        </div>
+        {% if metrics %}
+        <div class="metrics-block-ordered">
+          <div class="metrics-bar-wrapper">
+            <div class="metrics-container">
+              <h3>Métricas del Modelo</h3>
+              <ul>
+                <li><strong>Accuracy:</strong> <span id="accuracyMetric">{{ metrics.accuracy }}</span></li>
+                <li><strong>F1 Score:</strong> <span id="f1Metric">{{ metrics.f1_score }}</span></li>
+                <li><strong>Precisión:</strong> <span id="precisionMetric">{{ metrics.precision }}</span></li>
+                <li><strong>Recall:</strong> <span id="recallMetric">{{ metrics.recall }}</span></li>
+              </ul>
+            </div>
+            <div class="metrics-chart-container">
+              <canvas id="metricsBarChart" width="220" height="180"></canvas>
+            </div>
+          </div>
+          <div class="metrics-concepts-animated" id="metricsConcepts">
+            <div class="concept-item">
+              <strong>Accuracy:</strong> Proporción de predicciones correctas sobre el total de casos evaluados.
+            </div>
+            <div class="concept-item">
+              <strong>F1 Score:</strong> Media armónica entre precisión y recall, útil para datos desbalanceados.
+            </div>
+            <div class="concept-item">
+              <strong>Precisión:</strong> Proporción de verdaderos positivos entre todos los positivos predichos.
+            </div>
+            <div class="concept-item">
+              <strong>Recall:</strong> Proporción de verdaderos positivos entre todos los positivos reales.
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación -->
+  <div id="uploadSuccessModal" class="modal">
+    <div class="modal-content">
+      <span class="close-button">&times;</span>
+      <div class="modal-icon">&#10004;</div>
+      <h2>¡Éxito!</h2>
+      <p>Imagen subida con éxito.</p>
+    </div>
+  </div>
+
+  <!-- Script que muestra el nombre del archivo -->
+  <script>
+    (function () {
+      const fileInput = document.getElementById("fileUpload");
+      const fileNameDisplay = document.getElementById("fileNameDisplay");
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (file) {
+          fileNameDisplay.textContent = `Archivo seleccionado: ${file.name}`;
+        } else {
+          fileNameDisplay.textContent = "Ningún archivo seleccionado";
+        }
+      });
+    })();
+  </script>
+
+  <!-- Tu script adicional -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/scriptima.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,8 @@
+build/
+dist/
+*.exe
+*.pkg
+*.zip
+*.tar.gz
+*.rar
+*.7z
